@@ -227,6 +227,27 @@ function toggleFullscreen(){
   if(on){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}
   else{(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}
 }
+// Telecharge la carte en UN SEUL fichier HTML (CSS, scripts et donnees inclus ; les fonds de carte se chargent depuis le site en ligne)
+async function downloadHtml(){
+  const btn=document.getElementById('dlHtmlBtn');
+  try{
+    if(location.protocol==='file:'){alert('Le telechargement fonctionne depuis le site en ligne (pas depuis un fichier local).');return;}
+    if(btn)btn.disabled=true;
+    const base=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
+    const get=async u=>{const r=await fetch(base+u,{cache:'no-cache'});if(!r.ok)throw new Error(u+' : '+r.status);return r.text();};
+    const safe=t=>t.replace(/<\/script/gi,'<\\/script');
+    let html=await get('index.html');
+    const css=await get('css/style.css'),data=await get('js/data.js'),app=await get('js/app.js');
+    html=html.replace(/<link rel="stylesheet" href="css\/style\.css">/,()=>'<style>\n'+css+'\n</style>');
+    html=html.replace(/<script src="js\/data\.js"><\/script>/,()=>'<script>window.IMG_BASE='+JSON.stringify(base)+';</script>\n<script>\n'+safe(data)+'\n</script>');
+    html=html.replace(/<script src="js\/app\.js"><\/script>/,()=>'<script>\n'+safe(app)+'\n</script>');
+    html=html.replace(/<a href="millionnaires1975\.html"[^>]*>[^<]*<\/a>/,'');
+    const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Fortunes_lausannoises_carte_interactive.html';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+  }catch(e){alert('Telechargement impossible : '+e.message);}
+  finally{if(btn)btn.disabled=false;}
+}
 function mapZoom(f){const r=mapOuter.getBoundingClientRect(),cx=r.width/2,cy=r.height/2,ns=Math.min(Math.max(mS*f,0.2),16);mPX=cx-(cx-mPX)*(ns/mS);mPY=cy-(cy-mPY)*(ns/mS);mS=ns;applyMT();}
 function mapReset(){
   const r=mapOuter.getBoundingClientRect();
