@@ -20,9 +20,9 @@ par un assistant IA (Claude) à qui on donne ce dossier : voir `INSTRUCTIONS_POU
 pip install -r requirements.txt
 ```
 Il faut Python 3.9 ou plus. Les scripts se lancent depuis le dossier du site (celui qui contient `js/` et `images/`),
-par ex. `python3 pipeline/01_exporter_points.py`. Chaque script accepte `--aide`/`-h` et `--data chemin/vers/data.js`.
+par ex. `python3 pipeline/01_exporter_points.py`. Chaque script accepte `-h` (aide) et `--data chemin/vers/data.js`.
 
-## Les 5 scripts
+## Les 6 scripts
 
 | Script | À quoi il sert | Exemple |
 |---|---|---|
@@ -30,6 +30,7 @@ par ex. `python3 pipeline/01_exporter_points.py`. Chaque script accepte `--aide`
 | `02_appliquer_corrections.py` | Applique à `data.js` un fichier de corrections `corrections_manuelles_….csv` exporté du site (utile quand il arrive par e-mail). | `python3 pipeline/02_appliquer_corrections.py corrections.csv` |
 | `03_ajouter_points.py` | Ajoute de **nouveaux points** depuis un CSV (modèle dans `exemples/`). Si l'information manque, le point n'est **pas placé** et finit dans `points_non_places.csv`. Option `--geocoder` : géocode l'adresse moderne via swisstopo. | `python3 pipeline/03_ajouter_points.py nouveaux.csv --geocoder` |
 | `04_carte_densite.py` | Régénère la **carte de densité** (affiche SVG A3 + aperçu PNG) pour les années et la zone voulues. | `python3 pipeline/04_carte_densite.py --annees 1887 1953 --sortie densite.svg` |
+| `06_retirer_point.py` | **Retire un point** (demande de retrait d'une personne, doublon, erreur) : d'abord un contrôle sans modification, puis `--confirmer` ; conserve une sauvegarde et un journal `retraits.log`. | `python3 pipeline/06_retirer_point.py --annee 1923 --id 482 --confirmer --motif "demande de retrait"` |
 | `05_verifier.py` | **Contrôle qualité** avant publication : doublons, liens Catima manquants, points trop éloignés, positions approximatives. | `python3 pipeline/05_verifier.py` |
 
 Chaque script qui modifie `data.js` en garde d'abord une copie `data.js.sauvegarde`.

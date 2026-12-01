@@ -25,7 +25,7 @@ CONFIG.YEARS.forEach((yr,i)=>{
   const sp=document.createElement('span');sp.className='tl-mark'+(i===0?' active':'');sp.textContent=yr;sp.onclick=()=>setYear(i);tlMarks.appendChild(sp);
 });
 
-const FOND_GEO={'1867':{scale:1.1711883120033941,bearing:0},'1896':{scale:1.306114,bearing:0},'1937':{scale:1.306672,bearing:0},'1959':{scale:1.306277,bearing:0},'1873':{scale:1.25,bearing:0},'1889':{scale:1.25,bearing:0},'1894':{scale:1.24840396,bearing:0},'1926':{scale:1.252663441576222,bearing:0},'1934':{scale:1.25,bearing:0},'1945':{scale:1.25,bearing:0},};
+const FOND_GEO={'1867':{scale:1.1711883120033941,bearing:0},'1896':{scale:1.306114,bearing:0},'1912':{scale:1.0,bearing:0},'1937':{scale:1.306672,bearing:0},'1959':{scale:1.306277,bearing:0},'1873':{scale:1.25,bearing:0},'1889':{scale:1.25,bearing:0},'1894':{scale:1.24840396,bearing:0},'1926':{scale:1.252663441576222,bearing:0},'1934':{scale:1.25,bearing:0},'1945':{scale:1.25,bearing:0},};
 function niceScaleValue(target){
   if(target<=0)return 100;
   const pow=Math.pow(10,Math.floor(Math.log10(target)));
@@ -38,6 +38,7 @@ function fmtScaleLabel(m){return m>=1000?((m/1000)+' km'):(m+' m');}
 const FOND_TRANSFORM={
   '1867':{p1:1.1711883120033941,p2:-0.0021619134859065525,p3:-7.411121508652979e-05,p4:-1.1911788278618474,c:2535423.7445432455,d:1155188.8149150808},
   '1896':{p1:1.306114,p2:-2.25e-05,p3:-2.25e-05,p4:-1.306121,c:2535403.0,d:1155051.843},
+  '1912':{p1:1.0,p2:0.0,p3:0.0,p4:-1.0,c:2534504.0,d:1155911.0}, // plan officiel 1912 (Archives de la Ville), recale sur le plan 1912 deja georeference; 1 m/px, nord en haut
   '1937':{p1:1.306672,p2:-2.55e-05,p3:-2.55e-05,p4:-1.306681,c:2535402.522,d:1155049.059},
   '1959':{p1:1.306277,p2:-0.00011325,p3:-0.00011325,p4:-1.306289,c:2535402.57,d:1155048.384},
   '1873':{p1:1.25,p2:0.0,p3:0.0,p4:-1.25,c:2533700.0,d:1160400.0}, // mosaique 9 feuilles, georef exacte .tfw
@@ -63,7 +64,9 @@ function reprojectPt(x,y,fromFond,toFond){
   const[E,N]=fondToLV95(x,y,fromFond);
   return lv95ToFond(E,N,toFond);
 }
-const FOND_PLAN_LABEL={'1867':'Plan Lebet, 1867','1896':'Plan de Lausanne, ~1896','1937':'Plan cadastral, ~1937','1959':'Plan cadastral, ~1959','1873':'Carte Siegfried, 1873','1889':'Carte Siegfried, 1889','1894':'Carte Siegfried, 1894','1926':'Carte Siegfried, 1926 (sud: éd. 1925)','1934':'Carte Siegfried, 1934','1945':'Carte Siegfried, 1945 (sud: éd. 1934)',};
+const FOND_PLAN_LABEL={'1867':'Plan Lebet, 1867','1896':'Plan de Lausanne, ~1896','1912':'Plan officiel de Lausanne, 1912 (Archives de la Ville)','1937':'Plan cadastral, ~1937','1959':'Plan cadastral, ~1959','1873':'Carte Siegfried, 1873','1889':'Carte Siegfried, 1889','1894':'Carte Siegfried, 1894','1926':'Carte Siegfried, 1926 (sud: éd. 1925)','1934':'Carte Siegfried, 1934','1945':'Carte Siegfried, 1945 (sud: éd. 1934)',};
+// Plan affiche par defaut (mode Auto) quand il est plus proche de l'annee que le plan natif
+const DISPLAY_FOND={'1913':'1912'};
 const YR_TO_SIEGFRIED={'1867':'1873','1887':'1889','1900':'1894','1913':'1926','1923':'1926','1936':'1934','1953':'1945','1955':'1945'};
 const GRAD_STOPS=[[0,'#3288bd'],[0.05,'#66c2a5'],[0.12,'#fee08b'],[0.25,'#f46d43'],[1,'#9e0142']];
 function hexToRgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
@@ -177,9 +180,10 @@ function setYear(idx){
   document.querySelectorAll('.tl-mark').forEach((m,i)=>m.classList.toggle('active',i===idx));
   const yr=CONFIG.YEARS[idx];
   const nativeFond=CONFIG.YR_TO_FOND[String(yr)];
-  const resolvedOverride=fondOverride==='siegfried-auto'?YR_TO_SIEGFRIED[String(yr)]:fondOverride;
+  const autoDisplay=(!fondOverride)?(DISPLAY_FOND[String(yr)]||null):null;
+  const resolvedOverride=fondOverride==='siegfried-auto'?YR_TO_SIEGFRIED[String(yr)]:(fondOverride||autoDisplay);
   const fond=resolvedOverride||nativeFond;
-  const reprojected=resolvedOverride&&resolvedOverride!==nativeFond;
+  const reprojected=resolvedOverride&&resolvedOverride!==nativeFond&&!autoDisplay;
   const plan=resolvedOverride?(FOND_PLAN_LABEL[resolvedOverride]+(reprojected?' · positions estimées':'')):CONFIG.YR_TO_PLAN[String(yr)];
   curFond=fond;
   const dims=CONFIG.IMG_DIMS[fond];

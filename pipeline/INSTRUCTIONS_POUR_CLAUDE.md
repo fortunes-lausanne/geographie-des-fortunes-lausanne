@@ -20,6 +20,7 @@ Site public : carte interactive (GitHub Pages), dépôt `fortunes-lausanne/geogr
 * « Exporte les points pour ma publication » → `01_exporter_points.py --geojson --xlsx`, livrer le CSV/Excel (colonnes E_MN95, N_MN95).
 * « J'ai reçu un fichier de corrections » → `02_appliquer_corrections.py fichier.csv`, puis `05_verifier.py`, puis fournir le nouveau `js/data.js`.
 * « Ajoute ces nouveaux contribuables » → mettre les données dans le modèle `exemples/nouveaux_points_modele.csv`, `03_ajouter_points.py ... --geocoder`, lire `points_non_places.csv`, demander les informations manquantes.
+* « Une personne demande à être retirée / un doublon à supprimer » → `06_retirer_point.py --annee A --id N` (vérification), puis avec `--confirmer --motif "…"` ; rappeler que la base Catima doit être corrigée par l'équipe.
 * « Refais la carte de chaleur / densité » → `04_carte_densite.py` (voir options ; images dans `images/`).
 * « Le site ne se met pas à jour » → vérifier l'onglet Actions du dépôt (workflow `static.yml` doit être vert), attendre 1–2 min, vider le cache du navigateur.
 * « Je veux changer l'apparence / ajouter une fonction » → modifier `css/style.css` ou `js/app.js` (et `admin.html` en miroir), tester dans un navigateur, vérifier qu'un clic sur un point ouvre bien la fiche et que le bouton Catima fonctionne.
